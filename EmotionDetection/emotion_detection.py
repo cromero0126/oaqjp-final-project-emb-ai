@@ -12,6 +12,7 @@ import json
 
 
 # 2. DEFINE THE EMOTION DETECTOR FUNCTION
+
 def emotion_detector(text_to_analyze):
     """
     Analyze text using the Watson NLP Emotion Predict service.
@@ -21,6 +22,7 @@ def emotion_detector(text_to_analyze):
 
     Returns:
         dict: Five emotion scores and the dominant emotion.
+              All values are None if the server returns status 400.
     """
 
     # API endpoint for the Watson Emotion Predict service
@@ -49,16 +51,27 @@ def emotion_detector(text_to_analyze):
         json=input_json
     )
 
-    # 3. CONVERT RESPONSE TEXT INTO A PYTHON DICTIONARY
+    # 1. HANDLE HTTP 400 BAD REQUEST
+    if response.status_code == 400:
+        return {
+            'anger': None,
+            'disgust': None,
+            'fear': None,
+            'joy': None,
+            'sadness': None,
+            'dominant_emotion': None
+        }
+
+    # 2. CONVERT RESPONSE TEXT INTO A PYTHON DICTIONARY
     response_data = json.loads(response.text)
 
-    # 4. EXTRACT THE FIVE EMOTION SCORES
+    # 3. EXTRACT THE FIVE EMOTION SCORES
     emotions = response_data['emotionPredictions'][0]['emotion']
 
-    # 5. IDENTIFY THE DOMINANT EMOTION
+    # 4. IDENTIFY THE DOMINANT EMOTION
     dominant_emotion = max(emotions, key=emotions.get)
 
-    # 6. RETURN THE FORMATTED EMOTION RESULTS
+    # 5. RETURN THE FORMATTED EMOTION RESULTS
     formatted_response = {
         'anger': emotions['anger'],
         'disgust': emotions['disgust'],
@@ -69,3 +82,4 @@ def emotion_detector(text_to_analyze):
     }
 
     return formatted_response
+

@@ -44,6 +44,10 @@ def emotion_detector_route():
     # Analyze the submitted text
     response = emotion_detector(text_to_analyze)
 
+    # Handle invalid or blank input
+    if response['dominant_emotion'] is None:
+        return "Invalid text! Please try again!"
+
     # Extract the individual emotion scores
     anger = response['anger']
     disgust = response['disgust']
