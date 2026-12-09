@@ -3,11 +3,12 @@
 Emotion Detection Application
 
 This module sends text to the IBM Watson NLP Emotion Predict
-service and returns the response received from the service.
+service, processes the response, and identifies the dominant emotion.
 """
 
 # 1. IMPORT LIBRARIES
 import requests
+import json
 
 
 # 2. DEFINE THE EMOTION DETECTOR FUNCTION
@@ -19,7 +20,7 @@ def emotion_detector(text_to_analyze):
         text_to_analyze (str): Text to be analyzed.
 
     Returns:
-        str: The response body returned by the Watson service.
+        dict: Five emotion scores and the dominant emotion.
     """
 
     # API endpoint for the Watson Emotion Predict service
@@ -48,5 +49,23 @@ def emotion_detector(text_to_analyze):
         json=input_json
     )
 
-    # Return the response body as text
-    return response.text
+    # 3. CONVERT RESPONSE TEXT INTO A PYTHON DICTIONARY
+    response_data = json.loads(response.text)
+
+    # 4. EXTRACT THE FIVE EMOTION SCORES
+    emotions = response_data['emotionPredictions'][0]['emotion']
+
+    # 5. IDENTIFY THE DOMINANT EMOTION
+    dominant_emotion = max(emotions, key=emotions.get)
+
+    # 6. RETURN THE FORMATTED EMOTION RESULTS
+    formatted_response = {
+        'anger': emotions['anger'],
+        'disgust': emotions['disgust'],
+        'fear': emotions['fear'],
+        'joy': emotions['joy'],
+        'sadness': emotions['sadness'],
+        'dominant_emotion': dominant_emotion
+    }
+
+    return formatted_response
